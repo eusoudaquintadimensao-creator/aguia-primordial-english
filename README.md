@@ -10,6 +10,7 @@ Site estático (pt-BR, leve, mobile-first) do aplicativo **Águia Primordial Eng
 3. **Toque e ouça** — amostra interativa (voz do aparelho, inglês e depois português): Dia a dia, Em Miami, Aeroporto, Comida.
 4. **Trilhas de inglês** — temas, biblioteca, super inteligência, conversa, escuta guiada, chaves, treino, dança, material; Escola de Inglês Cinza e Histórias.
 5. **Miami** — *Solara GPS: Miami Beach* + kit de vocabulário de viagem + MIAMI DRIVE SOLARA 2088 e SOLARA SKY 2088.
+   - **Jogo Miami Beach** (`jogo/`, botão 🎮 Jogar no cartão do Solara GPS): carro pelas ruas reais (OSRM) e avião/helicóptero sobre Miami Beach, só na região de Key Biscayne a Fort Lauderdale. Motor do Solara Rota 5D (MapLibre 3D, satélite Esri) com os lugares e bairros do Solara GPS (`jogo/js/pois.js`, gerado do `js/data.js` do GPS), narradora PT/EN (frases de inglês de viagem ditas com voz americana). Teste: `NODE_PATH=… node teste/jogo-miami.js URL_DO_JOGO` (puppeteer-core + Chrome).
 6. **Essência da Águia** — Espelho, Co-criar, Salto quântico, 5 níveis, Tesla 3·6·9, Artes, Músicas, Guia do Cinza.
 7. **Rede de App Cinza** — Glicemia, Cinza 2.0/3.0, Engenharia, Inteligências, Radar, homemcinza.com, Portal Solar.
 8. **Apoia-se** — gratuito e sem obrigação; para onde vai o apoio; Mercado Pago; formas de apoiar sem dinheiro.

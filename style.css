@@ -171,3 +171,10 @@ h3{margin:0 0 6px;font-size:1.1rem}
 .mp-txt em{font-style:normal;font-weight:800;color:#1a0900;background:linear-gradient(135deg,#ffd9a0,#ff8a3d);align-self:flex-start;padding:9px 15px;border-radius:999px;margin-top:6px;box-shadow:0 6px 24px rgba(255,120,40,.4)}
 @media (max-width:620px){.mp-destaque{flex-direction:column}.mp-img{flex:none;height:200px;min-height:0}.mp-img i{background:linear-gradient(180deg,transparent 50%,#0b0508)}}
 .nav-mp{color:#ffb36b!important;font-weight:800}
+
+/* cartão Solara GPS: jogo Miami Beach (jogo/) */
+.miami-card .mc-img{display:block}
+.miami-card .mc-jogo{color:var(--tx);font-size:.95rem}
+.miami-card .mc-jogo b{color:#5ff6ff}
+.mc-bts{display:flex;flex-wrap:wrap;gap:10px}
+.mc-bts .btn{flex:1 1 auto}
