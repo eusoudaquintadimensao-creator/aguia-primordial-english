@@ -97,7 +97,7 @@
   /* ---------- mapa ---------- */
   function criarMapa(p) {
     var m = R.map = new maplibregl.Map({
-      container: "mapa", style: new URL("estilo.json?v=mb1", location.href).href, center: [p[1], p[0]], zoom: 15.5, pitch: 60, maxPitch: 85, maxZoom: 24, interactive: false,
+      container: "mapa", style: new URL("estilo.json?v=mb2", location.href).href, center: [p[1], p[0]], zoom: 15.5, pitch: 60, maxPitch: 85, maxZoom: 24, interactive: false,
       attributionControl: false, pixelRatio: J.pixelRatio(), fadeDuration: 0, centerClampedToGround: false, maxTileCacheSize: J.fraco ? 260 : 520, cancelPendingTileRequestsWhileZooming: false, refreshExpiredTiles: false
     });
     var cv = m.getCanvas(); cv.addEventListener("webglcontextlost", function (ev) { ev.preventDefault(); J.ctxPerdido = Date.now(); R.toast(R.t("ctxPerdido"), 3000); });
@@ -437,7 +437,7 @@
       var z2 = O.zTopo + (O.z0 - O.zTopo) * e, lat = O.c0[0] + (A.p[0] - O.c0[0]) * e, dl = R.rel(A.p[1], O.c0[1]), lon = O.c0[1] + dl * e;
       if (z2 > 6 && O.globo) { O.globo = false; try { m.setProjection({ type: "mercator" }); } catch (x) {} try { m.setTerrain(q().relevo ? { source: "dem", exaggeration: 1 } : null); } catch (x) {} }
       m.jumpTo({ center: [lon, lat], zoom: z2, pitch: (O.p0b || 0) + (O.p0 - (O.p0b || 0)) * e, bearing: R.lerpAng(O.b0 || 0, J.camH, e), roll: 0 });
-      if (k >= 1) { J.orbita = null; D.body.classList.remove("orbita"); R.$("ha-orbita").textContent = "🌍"; J.ultT = 0; }
+      if (k >= 1) { J.orbita = null; D.body.classList.remove("orbita"); R.$("ha-orbita").textContent = "🌴"; J.ultT = 0; }
     }
   }
   function camAviao(dt) {

@@ -77,12 +77,12 @@ const st = (pg) => pg.evaluate(() => { const R = Rota; return { modo: R.jogo.mod
   s = await st(pg); checa("avião voando sobre Miami Beach", !s.solo && s.agl > 400 && Rota_dentro(s.ap), s);
   await semSobreposicao(pg, ["topo", "narra", "bussola", "ha-acel", "joy", "cred", "ha-alt", "ha-spd", "ha-vis", "ha-acoes"], "avião 390");
   await pg.screenshot({ path: path.join(DIR, TAG + "-aviao-miami-beach-390.png") });
-  await pg.click("#ha-orbita"); await esperar(9000);
+  await pg.click("#ha-orbita"); for (let i = 0; i < 45; i++) { await esperar(1000); if (await pg.evaluate(() => Rota.jogo.orbita && Rota.jogo.orbita.t >= 6)) break; }
   const ob = await pg.evaluate(() => ({ z: Rota.map.getZoom(), proj: (Rota.map.getProjection && Rota.map.getProjection() || {}).type || "mercator", c: Rota.map.getCenter() }));
   checa("🌴 ver Miami inteira: sobe até a região (zoom 9–10,5), sem globo do mundo", ob.z > 8.8 && ob.z < 10.6 && ob.proj !== "globe" && Math.abs(ob.c.lat - 25.84) < 0.1, ob);
   for (let i = 0; i < 15; i++) { if (await pg.evaluate(() => Rota.map.areTilesLoaded())) break; await esperar(1000); }
   await pg.screenshot({ path: path.join(DIR, TAG + "-miami-inteira-390.png") });
-  await pg.click("#ha-orbita"); await esperar(8000);
+  await pg.click("#ha-orbita"); for (let i = 0; i < 45; i++) { await esperar(1000); if (await pg.evaluate(() => !Rota.jogo.orbita)) break; }
   checa("⬇ volta para o avião", await pg.evaluate(() => !Rota.jogo.orbita));
   await pg.evaluate(() => { const A = Rota.aviao; A.p = [26.25, -80.10]; A.ap.hdg = false; });
   await esperar(2500);
@@ -90,6 +90,7 @@ const st = (pg) => pg.evaluate(() => { const R = Rota; return { modo: R.jogo.mod
   checa("avião fora da área: piloto automático vira de volta para Miami", lim.hdg && Math.abs(((lim.alvo - 190 + 540) % 360) - 180) < 40, lim);
   await pg.evaluate(() => { const A = Rota.aviao; A.tipo = "heli"; A.noAr([25.7792, -80.1718], 90, 150, 0); });
   await esperar(3000); s = await st(pg);
+  await pg.screenshot({ path: path.join(DIR, TAG + "-heli-pre.png") });
   checa("helicóptero disponível e voando sobre Watson Island", await pg.evaluate(() => Rota.aviao.P().heli) && !s.solo, s);
   await pg.screenshot({ path: path.join(DIR, TAG + "-heli-390.png") });
   checa("sem erros no console", !erros.length, erros.slice(0, 6));

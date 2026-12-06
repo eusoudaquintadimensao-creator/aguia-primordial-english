@@ -82,7 +82,7 @@
   R.limparCache = function () { return W.caches ? caches.delete(CACHE) : Promise.resolve(); };
 
   if (W.maplibregl) {
-    maplibregl.setWorkerUrl(new URL("lib/maplibre-gl-csp-worker.js?v=mb1", location.href).href);
+    maplibregl.setWorkerUrl(new URL("lib/maplibre-gl-csp-worker.js?v=mb2", location.href).href);
     maplibregl.addProtocol("rc", function (params, abort) {
       var url = "https://" + params.url.slice(5);
       var json = params.type === "json" || /\/planet$|\.json$/.test(url);
