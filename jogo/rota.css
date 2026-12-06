@@ -150,7 +150,7 @@ body.noite .bussola,body.noite .narra{border-color:rgba(197,139,255,.45)}
 .ha-vis{position:fixed;left:10px;bottom:calc(var(--sab) + 210px);display:flex;gap:6px}
 .ha-vis button{min-width:52px;height:44px;border-radius:14px;border:1px solid var(--borda);background:var(--vidro);font-size:1.05rem;font-weight:800;padding:0 8px;touch-action:manipulation;white-space:nowrap}
 .ha-vis .ha-olho[aria-pressed=true]{background:radial-gradient(circle at 50% 40%,#fff3c8,#ff2e88 55%,#a8701a);color:#1a1205;box-shadow:0 0 14px rgba(255,46,136,.7)}
-.olho{position:fixed;z-index:11;left:0;top:0;width:min(46vw,190px);height:min(46vw,190px);border-radius:50%;touch-action:none;cursor:grab;will-change:transform}
+.olho{position:fixed;z-index:11;left:0;top:0;width:min(38vw,150px);height:min(38vw,150px);border-radius:50%;touch-action:none;cursor:grab;will-change:transform}
 .olho.arrastando{cursor:grabbing}
 .olho-mapa{position:absolute;inset:0;border-radius:50%;overflow:hidden;clip-path:circle(50% at 50% 50%);background:#0d1530}
 .olho-mapa canvas{border-radius:50%}
@@ -303,3 +303,4 @@ body.carro-real .vel-fx{display:none}
 .ab-links .ab-voltar{margin:0}
 .ab-ir{background:linear-gradient(135deg,#ff7a3d,#ff2e88 60%,#8b5cff)!important;color:#fff!important;box-shadow:0 0 22px rgba(255,46,136,.45)!important}
 @media (max-width:440px){.abertura h1{font-size:1.75rem}}
+.olho-cv{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block}

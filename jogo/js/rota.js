@@ -97,7 +97,7 @@
   /* ---------- mapa ---------- */
   function criarMapa(p) {
     var m = R.map = new maplibregl.Map({
-      container: "mapa", style: new URL("estilo.json?v=mb2", location.href).href, center: [p[1], p[0]], zoom: 15.5, pitch: 60, maxPitch: 85, maxZoom: 24, interactive: false,
+      container: "mapa", style: new URL("estilo.json?v=mb3", location.href).href, center: [p[1], p[0]], zoom: 15.5, pitch: 60, maxPitch: 85, maxZoom: 24, interactive: false,
       attributionControl: false, pixelRatio: J.pixelRatio(), fadeDuration: 0, centerClampedToGround: false, maxTileCacheSize: J.fraco ? 260 : 520, cancelPendingTileRequestsWhileZooming: false, refreshExpiredTiles: false
     });
     var cv = m.getCanvas(); cv.addEventListener("webglcontextlost", function (ev) { ev.preventDefault(); J.ctxPerdido = Date.now(); R.toast(R.t("ctxPerdido"), 3000); });

@@ -75,14 +75,31 @@
       });
     }
     function doCache() { return abre().then(function (c) { return c.match(url); }); }
+    /* t212u: pedaço já sendo baixado pela pré-carga do Olho da Águia → espera esse download em vez de baixar de novo */
+    if (!redePrimeiro && R.emVoo[url]) return R.emVoo[url].then(function (r) { return r.clone(); }, function () { return doCache().catch(function () { return null; }).then(function (h) { return h || rede(); }); });
     if (redePrimeiro) return rede().catch(function (e) { return doCache().then(function (h) { if (h) return h; throw e; }); });
     return doCache().catch(function () { return null; }).then(function (h) { return h || rede(); });
+  };
+  /* pré-carga: baixa e guarda no cache sem cancelar (o mapa pode pedir o mesmo pedaço e reaproveita) */
+  R.emVoo = {};
+  R.preBaixar = function (url) {
+    if (R.emVoo[url]) return R.emVoo[url];
+    var pr = abre().then(function (c) { return c.match(url); }).catch(function () { return null; }).then(function (h) {
+      if (h) return h;
+      return comTempo(fetch(url, { credentials: "omit", referrerPolicy: "strict-origin-when-cross-origin" }), 20000).then(function (res) {
+        if (res.ok) { var cp = res.clone(); return abre().then(function (c) { return c.put(url, cp); }).catch(function () {}).then(function () { if (++novos % 300 === 0) aparar(); return res; }); }
+        return res;
+      });
+    });
+    R.emVoo[url] = pr;
+    pr.then(function () { delete R.emVoo[url]; }, function () { delete R.emVoo[url]; });
+    return pr;
   };
   R.contarCache = function () { return abre().then(function (c) { return c.keys(); }).then(function (k) { return k.length; }).catch(function () { return 0; }); };
   R.limparCache = function () { return W.caches ? caches.delete(CACHE) : Promise.resolve(); };
 
   if (W.maplibregl) {
-    maplibregl.setWorkerUrl(new URL("lib/maplibre-gl-csp-worker.js?v=mb2", location.href).href);
+    maplibregl.setWorkerUrl(new URL("lib/maplibre-gl-csp-worker.js?v=mb3", location.href).href);
     maplibregl.addProtocol("rc", function (params, abort) {
       var url = "https://" + params.url.slice(5);
       var json = params.type === "json" || /\/planet$|\.json$/.test(url);

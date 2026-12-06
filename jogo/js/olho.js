@@ -4,19 +4,81 @@
   "use strict";
   var R = window.Rota, W = window, J = R.jogo, A = R.aviao, N = R.narra;
   var O = R.olho = { on: false, auto: true, x: 0, y: 0, mapa: null, foco: null, nome: "", ultGeo: null, tGeo: 0 };
-  function tam() { var e = R.$("olho"); return e.offsetWidth || 160; }
+  function tam() { var e = R.$("olho"); return e.offsetWidth || 150; }
+  function ret(id) { var e = R.$(id); if (!e || e.hidden || !e.offsetWidth) return null; return e.getBoundingClientRect(); }
+  /* t212u: a lente desenha os pedaços de satélite num canvas 2D próprio (não usa um 2º mapa MapLibre): os pedidos não esperam na fila de imagens
+     do mapa principal (era isso que deixava a lente vazia voando rápido). Mostra na hora o pedaço de zoom menor que já tiver (pai, avô…)
+     e troca pelo nítido quando chega. Pedaços vêm do cache do aparelho (R.preBaixar: cache primeiro, sem cancelar). */
+  var TC = {}, nTC = 0, fila = [], baixando = 0, MAXB = 6, cv = null, cx = null;
+  function urlTile(z, x, y) { return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/" + z + "/" + y + "/" + x; }
+  function chave(z, x, y) { return z + "/" + x + "/" + y; }
+  function pedir(z, x, y, pri) {
+    var n = 1 << z; if (y < 0 || y >= n) return null; x = ((x % n) + n) % n;
+    var k = chave(z, x, y), t = TC[k];
+    if (t) { t.u = Date.now(); return t; }
+    t = TC[k] = { z: z, x: x, y: y, img: null, st: 0, u: Date.now(), pri: pri }; nTC++;
+    fila.push(t); return t;
+  }
+  /* só do cache do aparelho (sem rede): os pedaços que o mapa principal já baixou viram imagem na lente na hora */
+  var CM = {};
+  function doCache(z, x, y) {
+    var n = 1 << z; if (y < 0 || y >= n) return null; x = ((x % n) + n) % n;
+    var k = chave(z, x, y); if (TC[k]) return TC[k]; if (CM[k] || !W.caches) return null; CM[k] = 1;
+    caches.open(R.CACHE).then(function (c) { return c.match(urlTile(z, x, y)); }).then(function (h) {
+      if (!h || TC[k]) return; return h.blob().then(function (b) { return createImageBitmap(b); }).then(function (im) { if (TC[k]) return; TC[k] = { z: z, x: x, y: y, img: im, st: 2, u: Date.now(), pri: 9 }; nTC++; O.novo = true; });
+    }).catch(function () {});
+    return null;
+  }
+  function andarFila() {
+    if (!fila.length || baixando >= MAXB) return;
+    fila.sort(function (a, b) { return a.pri - b.pri || b.u - a.u; });
+    while (fila.length && baixando < MAXB) {
+      var t = fila.shift(); if (t.st || TC[chave(t.z, t.x, t.y)] !== t) continue;
+      if (Date.now() - t.u > 4000 && t.pri > 0) { delete TC[chave(t.z, t.x, t.y)]; nTC--; continue; } /* saiu da lente: não baixa */
+      t.st = 1; baixando++;
+      (function (t) {
+        R.preBaixar(urlTile(t.z, t.x, t.y)).then(function (res) { if (!res || !res.ok) throw new Error("http"); return res.clone().blob(); })
+          .then(function (b) { return W.createImageBitmap ? createImageBitmap(b) : new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = URL.createObjectURL(b); }); })
+          .then(function (im) { t.img = im; t.st = 2; O.novo = true; }, function () { t.st = 0; delete TC[chave(t.z, t.x, t.y)]; nTC--; })
+          .then(function () { baixando--; andarFila(); });
+      })(t);
+    }
+  }
+  function aparar() {
+    if (Object.keys(CM).length > 3000) CM = {};
+    if (nTC < 360) return;
+    var ks = Object.keys(TC).sort(function (a, b) { return TC[a].u - TC[b].u; });
+    for (var i = 0; i < ks.length - 260; i++) { var t = TC[ks[i]]; if (t.st === 1) continue; if (t.img && t.img.close) t.img.close(); delete TC[ks[i]]; nTC--; }
+  }
+  function mundo(lat, lon, z) { var n = 256 * Math.pow(2, z), rr = lat * Math.PI / 180; return [(lon + 180) / 360 * n, (1 - Math.log(Math.tan(rr) + 1 / Math.cos(rr)) / Math.PI) / 2 * n]; }
+  /* desenha: do zoom mais baixo (pai) para o mais alto (nítido), cada nível por cima do anterior */
+  function desenhar(foco, z, bearing) {
+    var r = tam() / 2, dpr = Math.min(W.devicePixelRatio || 1, 2), L = Math.round(r * 2 * dpr);
+    if (cv.width !== L) { cv.width = cv.height = L; }
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = "#0d1530"; cx.fillRect(0, 0, L, L);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.translate(r, r); cx.rotate(-bearing * Math.PI / 180);
+    var zi = Math.min(18, Math.floor(z)), zf = Math.max(10, zi - 3), raio = r * 1.45, cheio = 0, tot = 0;
+    for (var nz = Math.max(9, zf - 3); nz <= zi; nz++) {
+      var esc = Math.pow(2, z - nz), w = mundo(foco[0], foco[1], nz), ts = 256 * esc;
+      var x0 = Math.floor((w[0] - raio / esc) / 256), x1 = Math.floor((w[0] + raio / esc) / 256), y0 = Math.floor((w[1] - raio / esc) / 256), y1 = Math.floor((w[1] + raio / esc) / 256);
+      for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) {
+        var pede = nz === zi || nz === zf, abaixo = nz < zf, t = pede ? pedir(nz, x, y, nz === zf ? 0 : 1) : doCache(nz, x, y); void abaixo;
+        if (nz === zi) tot++;
+        if (t && t.img) { t.u = Date.now(); cx.drawImage(t.img, (x * 256 - w[0]) * esc, (y * 256 - w[1]) * esc, ts + 0.5, ts + 0.5); if (nz === zi) cheio++; }
+      }
+    }
+    O.cheio = tot ? cheio / tot : 0;
+    andarFila(); aparar();
+  }
   function criar() {
-    var est = R.map.getStyle(), s = JSON.parse(JSON.stringify(est.sources.sat)); s.tileSize = 256;
-    O.mapa = new maplibregl.Map({
-      container: "olho-mapa", interactive: false, attributionControl: false, pixelRatio: Math.min(W.devicePixelRatio || 1, 2), fadeDuration: 0,
-      style: { version: 8, sources: { sat: s }, layers: [{ id: "fundo", type: "background", paint: { "background-color": "#0d1530" } }, { id: "sat", type: "raster", source: "sat", paint: { "raster-contrast": 0.1, "raster-saturation": 0.08 } }] },
-      center: [A.p[1], A.p[0]], zoom: 15
-    });
+    cv = R.el("canvas"); cv.className = "olho-cv"; R.$("olho-mapa").appendChild(cv); cx = cv.getContext("2d");
+    /* compatível com quem usava o 2º mapa (testes) */
+    O.mapa = { loaded: function () { return true; }, areTilesLoaded: function () { return O.cheio >= 0.999; }, getCanvas: function () { return cv; }, resize: function () {}, on: function () {}, triggerRepaint: function () {} };
   }
   O.ligar = function (v) {
     O.on = v == null ? !O.on : v; var e = R.$("olho"); e.hidden = !O.on;
     R.$("ha-olho").setAttribute("aria-pressed", String(O.on));
-    if (O.on) { if (!O.mapa) criar(); else O.mapa.resize(); O.auto = true; O.nome = ""; O.ultGeo = null; R.$("olho-nome").textContent = "…"; }
+    if (O.on) { O.z = null; if (!O.mapa) criar(); else O.mapa.resize(); O.auto = true; O.nome = ""; O.ultGeo = null; R.$("olho-nome").textContent = "…"; }
     return O.on;
   };
   /* posição automática: o ponto do chão à frente do avião, projetado na tela */
@@ -27,11 +89,18 @@
     var r = tam() / 2, cx = Wd / 2, cy = H * 0.36;
     if (sp && isFinite(sp.x) && sp.y > H * 0.2 && sp.y < H * 0.62) { cx = sp.x; cy = sp.y; }
     var yMax = H - r - 230; if (document.body.classList.contains("cabine") && R.jogo.layout && R.jogo.layout.painel) yMax = Math.min(yMax, R.jogo.layout.painel - r - 6); /* na cabine, a lente não cobre o G1000 */
-    O.x = R.clamp(cx, r + 6, Wd - r - 6); O.y = R.clamp(cy, r + 150, Math.max(r + 150, yMax));
+    /* t212u: a lente fica no vão entre os botões da esquerda e a fita de altitude, acima do avião (não cobre botões nem a bola do horizonte) */
+    var xa = 6, xb = Wd - 6, ya = 150, ac = ret("ha-acoes"), bu = ret("bussola"), av = ret("aviao-img");
+    if (ac) xa = ac.right + 6; if (bu) ya = bu.bottom + 22;
+    xb = Math.min(xb, Wd - 64); /* fita ALT */
+    if (av && !document.body.classList.contains("cabine")) yMax = Math.min(yMax, av.top + av.height * 0.25 - r);
+    if (xb - xa < 2 * r) { xa = 6; xb = Wd - 6; }
+    O.x = R.clamp(cx, xa + r, xb - r); O.y = R.clamp(cy, ya + r, Math.max(ya + r, yMax));
   }
   function metrosPorPx(z, lat) { return 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z); }
   O.tick = function () {
-    if (!O.on || !O.mapa || !R.map) return;
+    if (!O.on) { aquecer(); return; }
+    if (!O.mapa || !R.map) return;
     if (O.auto) posAuto();
     var e = R.$("olho"), r = tam() / 2;
     e.style.transform = "translate(" + (O.x - r).toFixed(1) + "px," + (O.y - r).toFixed(1) + "px)";
@@ -42,8 +111,15 @@
     O.foco = foco;
     /* zoom: a lente mostra ~7% da altura de voo de lado a lado, vista de cima → 3–5× mais detalhe que a vista inclinada */
     var agl = Math.max(60, A.alt - A.terreno), lado = R.clamp(agl * 0.07, 60, 3500), z = Math.log2(156543.03392 * Math.cos(foco[0] * Math.PI / 180) / (lado / (r * 2)));
-    O.z = R.clamp(z, 10, 19.6);
-    O.mapa.jumpTo({ center: [foco[1], foco[0]], zoom: O.z, bearing: R.map.getBearing(), pitch: 0 });
+    /* t212u: rápido demais para o zoom = cada pedaço sai da lente antes de chegar. Cada pedaço precisa ficar ≥ 5 s na lente:
+       largura mínima = velocidade × 4 s; acima de 40 m/s no máximo zoom 18 (o 19 da Esri pede 2 downloads onde falta imagem). */
+    var V = Math.max(0, A.V || 0), ladoMin = V * 4, zv = Math.log2(156543.03392 * Math.cos(foco[0] * Math.PI / 180) / (Math.max(lado, ladoMin, 60) / (r * 2)));
+    z = Math.min(z, zv, V > 40 ? 18.2 : 19.6);
+    /* degraus de 0,5 com folga: o zoom não fica oscilando entre dois níveis de pedaços (cada troca cancelava os pedidos) */
+    var zq = Math.round(R.clamp(z, 10, 19.6) * 2) / 2; if (O.z == null || Math.abs(zq - O.z) >= 0.5 && Math.abs(z - O.z) > 0.35) O.z = zq;
+    if (O.z !== z) lado = metrosPorPx(O.z, foco[0]) * r * 2;
+    desenhar(foco, O.z, R.map.getBearing());
+    preCarregar(foco);
     R.$("olho-esc").textContent = (lado >= 1000 ? (lado / 1000).toFixed(lado < 9500 ? 1 : 0) + " km" : Math.round(lado / 10) * 10 + " m");
     /* nome do lugar em foco: Nominatim (com cache) quando o foco anda > 400 m; senão o rótulo de cidade mais perto */
     var agora = Date.now();
@@ -58,6 +134,36 @@
       });
     }
   };
+  /* t212u: baixa antes os pedaços que a lente vai mostrar nos próximos ~10 s (rumo do avião), no zoom da lente e no 14 da camada de baixo.
+     Vão para o cache do aparelho (R.pegar, cache primeiro, limite de 9000) e terminam mesmo se o mapa cancelar o pedido. */
+  var pedidos = {}, emCurso = 0, tPre = 0, nPre = 0;
+  function tileXY(lat, lon, z) { var n = Math.pow(2, z), rr = lat * Math.PI / 180; return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(rr) + 1 / Math.cos(rr)) / Math.PI) / 2 * n)]; }
+  function preCarregar(foco) {
+    var agora = Date.now(); if (agora - tPre < 700 || !R.online()) return; tPre = agora;
+    var zl = Math.min(18, Math.floor(O.z)), zb = Math.max(10, zl - 3), V = Math.max(30, A.V || 0), lista = [];
+    [2, 4, 6, 8, 10, 13].forEach(function (t, i) {
+      var c = R.destino(foco, A.h, V * t);
+      [zb, zl].forEach(function (zz) {
+        var xy = tileXY(c[0], c[1], zz), raio = zz === zl && i < 2 ? 1 : 0;
+        for (var dx = -raio; dx <= raio; dx++) for (var dy = -raio; dy <= raio; dy++) lista.push(urlTile(zz, xy[0] + dx, xy[1] + dy));
+      });
+    });
+    lista.forEach(function (u) {
+      if (pedidos[u] || emCurso >= 3 || baixando >= MAXB) return; pedidos[u] = 1; emCurso++; nPre++;
+      R.preBaixar(u).catch(function () { delete pedidos[u]; }).then(function () { emCurso--; });
+    });
+    if (nPre > 4000) { pedidos = {}; nPre = 0; }
+  }
+  O.preCarregar = preCarregar;
+  /* com a lente fechada e voando: a cada 3 s guarda o pedaço de zoom baixo (o "pai") do chão à frente → ao abrir, a lente já tem imagem */
+  var tAq = 0;
+  function aquecer() {
+    var agora = Date.now(); if (agora - tAq < 3000 || !A.p || A.solo || !R.online() || R.jogo.modo !== "aviao") return; tAq = agora;
+    var agl = Math.max(60, A.alt - A.terreno), V = Math.max(0, A.V || 0), lado = Math.max(R.clamp(agl * 0.07, 60, 3500), V * 4), r = tam() / 2;
+    var f = R.destino(A.p, A.h, R.clamp(agl * 1.2, 400, 25000)), z = Math.log2(156543.03392 * Math.cos(f[0] * Math.PI / 180) / (lado / (r * 2)));
+    var zb = Math.max(10, Math.min(18, Math.floor(z)) - 3);
+    [0, 8].forEach(function (t) { var c = R.destino(f, A.h, V * t), xy = tileXY(c[0], c[1], zb); R.preBaixar(urlTile(zb, xy[0], xy[1])).catch(function () {}); });
+  }
   function mostrarNome(n, falar) {
     if (n === O.nome) return; O.nome = n; R.$("olho-nome").textContent = "📍 " + n;
     if (falar) { O.falarProx = false; N.mostrar(R.fmt("olhoFoco", { l: n }), true); }
