@@ -53,12 +53,12 @@ function fala(texto,id,spans,lang){para();var g=falaGer;if(id&&COM_AUDIO[id]!==f
 /* ---------- tela ---------- */
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function pinta(texto){var el=$('#fala');el.innerHTML='';var re=/\S+/g,m,spans=[];while((m=re.exec(texto))){if(m.index>0&&spans.length)el.appendChild(document.createTextNode(' '));var s=document.createElement('span');s.className='w';s.textContent=m[0];s.dataset.a=m.index;s.dataset.b=m.index+m[0].length;el.appendChild(s);spans.push(s)}return spans}
-function fontes(lista){var f=$('#fontes');f.innerHTML='';lista.forEach(function(x){var a=document.createElement('a');a.href=x.u;a.textContent='↗ '+x.t;if(/^https?:/.test(x.u)){a.target='_blank';a.rel='noopener'}f.appendChild(a)})}
+function fontes(lista){var f=$('#fontes');f.innerHTML='';lista.forEach(function(x){var a=document.createElement('a');a.href=/^(https?:|\.|\/|#|[a-z0-9_-]+\/|[a-z0-9_-]+\.html)/i.test(String(x.u||''))&&!/^\s*(javascript|data|vbscript):/i.test(String(x.u||''))?x.u:'#';a.textContent='↗ '+x.t;if(/^https?:/.test(x.u)){a.target='_blank';a.rel='noopener'}f.appendChild(a)})}
 var POS_M=[[16,13],[84,13],[15,72],[85,72]],POS_D=[[16,18],[84,18],[10,52],[90,52],[20,84],[80,84]];
 function orbita(cards){var o=$('#orbita');Array.prototype.forEach.call(o.children,function(c){c.classList.remove('ve');setTimeout(function(){c.remove()},700)});
  var POS=innerWidth<700?POS_M:POS_D;cards.slice(0,POS.length).forEach(function(c,i){var a=document.createElement('a');a.className='cartao';a.href=c.u||'#';if(/^https?:/.test(a.href)&&c.u&&/^https?:/.test(c.u)){a.target='_blank';a.rel='noopener'}
   a.style.left=POS[i][0]+'%';a.style.top=POS[i][1]+'%';a.style.animationDelay=(i*.8)+'s';
-  a.innerHTML=(c.img?'<img alt="" loading="lazy" src="'+esc(c.img)+'" onerror="this.remove()">':'')+(c.emo?'<em>'+esc(c.emo)+'</em>':'')+'<span>'+esc(c.t)+'</span>';o.appendChild(a);setTimeout(function(){a.classList.add('ve')},120+i*160)})}
+  a.innerHTML=(c.img?'<img alt="" loading="lazy" src="'+esc(c.img)+'" >':'')+(c.emo?'<em>'+esc(c.emo)+'</em>':'')+'<span>'+esc(c.t)+'</span>';var im=a.querySelector('img');if(im)im.addEventListener('error',function(){im.remove()});o.appendChild(a);setTimeout(function(){a.classList.add('ve')},120+i*160)})}
 var PADRAO=['Por onde eu começo?','Como se diz cachorro em inglês?','Quantas palavras tem?','Quais são os temas?','Vou para Miami, o que tem?','Como posso apoiar?','Você funciona sem internet?','A voz não sai, o que faço?'];
 function sugere(lista){var s=$('#sugestoes');s.innerHTML='';lista.forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){pergunta(t)};s.appendChild(b)})}
 function cartaoDe(e){return{t:e.t.replace(/ \(\d+\)$/,''),u:e.u,img:e.img||'../img/hero-m.webp'}}
