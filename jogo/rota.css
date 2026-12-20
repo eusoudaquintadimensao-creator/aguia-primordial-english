@@ -304,3 +304,9 @@ body.carro-real .vel-fx{display:none}
 .ab-ir{background:linear-gradient(135deg,#ff7a3d,#ff2e88 60%,#8b5cff)!important;color:#fff!important;box-shadow:0 0 22px rgba(255,46,136,.45)!important}
 @media (max-width:440px){.abertura h1{font-size:1.75rem}}
 .olho-cv{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block}
+
+/* BP-21: botão 👁 Olho da Águia solto — sempre visível no modo avião, acima dos controles (z 26), posicionado pelo olho.js num lugar livre */
+#ha-olho.olho-solto{position:fixed;z-index:26;display:none;left:auto;right:calc(10px + env(safe-area-inset-right,0px));top:calc(var(--sat) + 176px);bottom:auto;width:52px;height:46px;min-width:52px;padding:0;border-radius:10px;border:1px solid var(--borda);background:var(--vidro);font-size:1.3rem;line-height:1;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+body.jogando.modo-aviao #ha-olho.olho-solto{display:block}
+body.limpa #ha-olho.olho-solto,body.orbita #ha-olho.olho-solto{display:none!important}
+#ha-olho.olho-solto[aria-pressed=true]{background:radial-gradient(circle at 50% 40%,#fff3c8,#f1c75b 55%,#a8701a);color:#1a1205;box-shadow:0 0 14px rgba(241,199,91,.7)}
