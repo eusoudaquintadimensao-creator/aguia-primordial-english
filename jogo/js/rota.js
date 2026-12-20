@@ -478,6 +478,7 @@
   function laco(t) {
     if (!J.rodando) return;
     requestAnimationFrame(laco);
+    var dtB = J.ultT ? (t - J.ultT) / 1000 : 0.016; /* BP-22: tempo real do quadro, sem o teto de 0,5 s (avião/helicóptero) */
     var dtR = J.ultT ? Math.min(0.5, (t - J.ultT) / 1000) : 0.016, dt = Math.min(0.25, dtR) * (J.escala || 1); J.ultT = t; /* celular fraco (poucos fps): o carro usa o tempo real em passos, para a velocidade mostrada ser a do mapa */ /* J.escala: só os testes aceleram o tempo */
     if (!R.map || !J.mapaPronto) return;
     var e = ctl.eixos();
@@ -498,7 +499,7 @@
       if (ctl.teclas["+"] || ctl.teclas["="] || ctl.teclas.shift) { ctl.setAcel(ctl.acel + dt * 0.5); A.ap.spd = false; }
       if (ctl.teclas["-"] || ctl.teclas.control) { ctl.setAcel(ctl.acel - dt * 0.5); A.ap.spd = false; }
       if (J.orbita) { camOrbita(dt / (J.escala || 1)); return; }
-      A.tick(dt, e, c0); camAviao(dt); A.hud(J.layout);
+      A.tick(Math.min(3, dtB) * (J.escala || 1), e, c0); /* BP-22: antes usava dt cortado em 0,25 s: abaixo de 4 fps o avião/heli andava em câmera lenta */ camAviao(dt); A.hud(J.layout);
       if (A.ap.spd) ctl.setAcel(ctl.acel);
       if (R.olho) R.olho.tick();
       if (t - (J.tAP || 0) > 250) { J.tAP = t; painelAP(); }
