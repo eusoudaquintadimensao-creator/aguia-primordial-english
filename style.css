@@ -184,3 +184,6 @@ h3{margin:0 0 6px;font-size:1.1rem}
 .miami-card .mc-jogo b{color:#5ff6ff}
 .mc-bts{display:flex;flex-wrap:wrap;gap:10px}
 .mc-bts .btn{flex:1 1 auto}
+
+.livro-chave{margin:-6px 0 16px;font-size:.95rem}
+.livro-chave a{color:#ffe27a;font-weight:700;text-underline-offset:3px}
