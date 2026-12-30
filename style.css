@@ -185,5 +185,5 @@ h3{margin:0 0 6px;font-size:1.1rem}
 .mc-bts{display:flex;flex-wrap:wrap;gap:10px}
 .mc-bts .btn{flex:1 1 auto}
 
-.livro-chave{margin:-6px 0 16px;font-size:.95rem}
-.livro-chave a{color:#ffe27a;font-weight:700;text-underline-offset:3px}
+.livro-chave{margin:-6px 0 16px}
+.livro-chave a{display:inline-flex;text-decoration:none}
