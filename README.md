@@ -1,6 +1,6 @@
 # Águia Primordial English — site
 
-Site estático (pt-BR, leve, mobile-first) do aplicativo **Águia Primordial English** (https://zippy-pilot-pine-lotus.grok.me), da rede **homemcinza.com**.
+Site estático (pt-BR, leve, mobile-first) do aplicativo **Águia Primordial English**, da rede **homemcinza.com**.
 
 **No ar:** https://eusoudaquintadimensao-creator.github.io/aguia-primordial-english/
 
