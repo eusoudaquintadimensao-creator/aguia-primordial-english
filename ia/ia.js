@@ -49,7 +49,7 @@ function falaArquivo(id,spans){var g=falaGer;return new Promise(function(ok,erro
  audio.ontimeupdate=function(){if(spans&&audio.duration){var ch=+spans[total-1].dataset.b*audio.currentTime/audio.duration;marca(spans,ch)}};
  audio.onended=function(){cancelAnimationFrame(raf);nivel(0);document.body.classList.remove('falando');if(spans)spans.forEach(function(s){s.classList.remove('agora');s.classList.add('dita')});ok()};
  audio.onerror=function(){erro()};var p=audio.play();if(p&&p.catch)p.catch(function(){erro()})})}
-function fala(texto,id,spans,lang){para();var g=falaGer;if(id&&COM_AUDIO[id]!==false){return falaArquivo(id,spans).catch(function(){COM_AUDIO[id]=false;if(g===falaGer)return falaSistema(texto,spans,lang)})}return falaSistema(texto,spans,lang)}
+function fala(texto,id,spans,lang){para();var g=falaGer;if(id&&id!=='r-apoiar'&&COM_AUDIO[id]!==false){return falaArquivo(id,spans).catch(function(){COM_AUDIO[id]=false;if(g===falaGer)return falaSistema(texto,spans,lang)})}return falaSistema(texto,spans,lang)}
 /* ---------- tela ---------- */
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function pinta(texto){var el=$('#fala');el.innerHTML='';var re=/\S+/g,m,spans=[];while((m=re.exec(texto))){if(m.index>0&&spans.length)el.appendChild(document.createTextNode(' '));var s=document.createElement('span');s.className='w';s.textContent=m[0];s.dataset.a=m.index;s.dataset.b=m.index+m[0].length;el.appendChild(s);spans.push(s)}return spans}

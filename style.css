@@ -133,6 +133,10 @@ h3{margin:0 0 6px;font-size:1.1rem}
 .apoio-box .ctas{justify-content:center}
 .link-mp{font-size:.9rem;color:#aab3d1;margin:12px 0 26px;word-break:break-all}
 .apoio-box h3{color:#fff;margin-bottom:12px}
+.livro-en{margin:14px 0 18px;font-size:.95rem}
+.livro-en a{color:#ffe27a;font-weight:700;text-underline-offset:3px}
+.sites-livro{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 auto 26px;max-width:560px}
+.sites-livro .btn{flex:1 1 200px}
 .gratis{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .rodape{text-align:center;padding:40px 20px calc(40px + var(--sab));color:var(--mu);border-top:1px solid rgba(255,255,255,.07)}
 .rodape img{width:48px;height:48px;border-radius:50%;margin:0 auto 10px;object-fit:cover}
